@@ -1,0 +1,138 @@
+export const metadata = {
+  title: "[Gold IV] 두 동전 - 16197",
+  date: "2027-01-02 07:31:58",
+  tags: ["너비 우선 탐색", "그래프", "그래프 탐색"],
+  description: "[Gold IV] 두 동전 - 16197",
+};
+
+# [Gold IV] 두 동전 - 16197 
+
+[문제 링크](https://acmicpc.net/problem/16197) 
+
+### 성능 요약
+
+메모리: 14792 KB, 시간: 106 ms, 언어: Java 11
+
+### 분류
+
+너비 우선 탐색, 그래프, 그래프 탐색
+
+### 제출 일자
+
+2027년 01월 02일 16:31:33
+
+### 문제 설명
+
+N×M 크기의 보드와 4개의 버튼으로 이루어진 게임이 있다. 보드는 1×1크기의 정사각형 칸으로 나누어져 있고, 각각의 칸은 비어있거나, 벽이다. 두 개의 빈 칸에는 동전이 하나씩 놓여져 있고, 두 동전의 위치는 다르다.
+
+버튼은 "왼쪽", "오른쪽", "위", "아래"와 같이 4가지가 있다. 버튼을 누르면 두 동전이 버튼에 쓰여 있는 방향으로 동시에 이동하게 된다.
+
+동전이 이동하려는 칸이 벽이면, 동전은 이동하지 않는다.
+동전이 이동하려는 방향에 칸이 없으면 동전은 보드 바깥으로 떨어진다.
+그 외의 경우에는 이동하려는 방향으로 한 칸 이동한다.이동하려는 칸에 동전이 있는 경우에도 한 칸 이동한다.
+
+두 동전 중 하나만 보드에서 떨어뜨리기 위해 버튼을 최소 몇 번 눌러야하는지 구하는 프로그램을 작성하시오.
+
+### 입력 
+
+ 첫째 줄에 보드의 세로 크기 N과 가로 크기 M이 주어진다. (1 ≤ N, M ≤ 20)
+
+둘째 줄부터 N개의 줄에는 보드의 상태가 주어진다.
+
+o: 동전
+.: 빈 칸
+#: 벽
+
+동전의 개수는 항상 2개이다.
+
+### 출력 
+
+ 첫째 줄에 두 동전 중 하나만 보드에서 떨어뜨리기 위해 눌러야 하는 버튼의 최소 횟수를 출력한다. 만약, 두 동전을 떨어뜨릴 수 없거나, 버튼을 10번보다 많이 눌러야 한다면, -1을 출력한다.
+
+### 풀이
+```java
+import java.util.*;
+import java.io.*;
+
+public class Main {
+  static int N, M;
+  static int[][] board;
+  static int[] dr = new int[] {-1, 1, 0, 0};
+  static int[] dc = new int[] {0, 0, -1, 1};
+
+  static class State{
+    int r1, c1, r2, c2, moveCnt;
+    public State(int pos1, int pos2, int moveCnt){
+      r1 = pos1/M;
+      c1 = pos1%M;
+      r2 = pos2/M;
+      c2 = pos2%M;
+      this.moveCnt = moveCnt;
+    }
+  }
+  public static void main(String[] args) throws IOException {
+    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+    StringTokenizer st = new StringTokenizer(br.readLine());
+    N = Integer.parseInt(st.nextToken());
+    M = Integer.parseInt(st.nextToken());
+    board = new int[N][M];
+    int[] pos = new int[2];
+    int pIdx = 0;
+
+    for(int r=0; r<N; r++){
+      String row = br.readLine();
+      for(int c=0; c<M; c++){
+        if(row.charAt(c) == '#') board[r][c] = 1;
+        if(row.charAt(c) == 'o') pos[pIdx++] = r*M+c;
+      }
+    }
+
+    boolean[][] visited = new boolean[N*M][N*M];
+    ArrayDeque<State> queue = new ArrayDeque<>();
+    visited[pos[0]][pos[1]] = true;
+    queue.offer(new State(pos[0], pos[1], 0));
+    int answer = -1;
+
+    OUT: while(!queue.isEmpty()){
+      State curr = queue.poll();
+      int r1 = curr.r1;
+      int c1 = curr.c1;
+      int r2 = curr.r2;
+      int c2 = curr.c2;
+      int k = curr.moveCnt;
+      if(k == 10) continue;
+
+      for(int d=0; d<4; d++){
+        int nr1=r1+dr[d], nc1=c1+dc[d];
+        int nr2=r2+dr[d], nc2=c2+dc[d];
+        
+        if(isOut(nr1, nc1) ^ isOut(nr2, nc2)){
+          answer = k+1;
+          break OUT;
+        }
+        if(isOut(nr1, nc1) && isOut(nr2, nc2)) continue;
+        if(board[nr1][nc1] == 1){
+          nr1 = r1;
+          nc1 = c1;
+        }
+        if(board[nr2][nc2] == 1){
+          nr2 = r2;
+          nc2 = c2;
+        }
+        int p1 = nr1*M+nc1, p2=nr2*M+nc2;
+        if(visited[p1][p2]) continue;
+        visited[p1][p2] = true;
+        queue.offer(new State(p1, p2, k+1));
+      }
+    }
+    System.out.println(answer);
+  }
+
+  private static boolean isOut(int r, int c){
+    return r<0 || r>=N || c<0 || c>=M;
+  }
+}
+
+/*
+*/
+```
